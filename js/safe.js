@@ -84,6 +84,8 @@ function cleanChart(raw) {
     intro: cleanText(chart.intro, 200),
     noteLabel: cleanText(chart.noteLabel, 20, '소견'),
     note: cleanText(chart.note, 20000),
+    promptLabel: cleanText(chart.promptLabel, 20, '이미지 프롬프트'),
+    prompt: cleanText(chart.prompt, 20000),
   };
 }
 

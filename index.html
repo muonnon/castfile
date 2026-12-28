@@ -74,7 +74,14 @@
 
       <div class="field">
         <input id="note-label" class="label-input" type="text" maxlength="20" aria-label="긴 글 칸 항목명">
-        <textarea id="note" rows="6" maxlength="20000" aria-label="긴 글 칸 내용" placeholder="자세한 설명이나 프롬프트"></textarea>
+        <textarea id="note" rows="6" maxlength="20000" aria-label="긴 글 칸 내용" placeholder="자세한 설명"></textarea>
+      </div>
+
+      <!-- 이미지용 프롬프트. 비워두면 차트에 안 보이고, PNG 이미지에는 항상 빠져요 -->
+      <div class="field">
+        <input id="prompt-label" class="label-input" type="text" maxlength="20" aria-label="프롬프트 칸 항목명">
+        <textarea id="prompt" rows="6" maxlength="20000" aria-label="프롬프트 칸 내용" placeholder="이미지용 프롬프트"></textarea>
+        <small>이미지로 저장할 때는 빠져요</small>
       </div>
 
       <div class="field">

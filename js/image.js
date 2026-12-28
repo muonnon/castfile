@@ -132,7 +132,7 @@ async function loadFonts(text) {
   } catch (error) { /* 기본 폰트 사용 */ }
 }
 
-// 차트를 PNG로. 복사하기 버튼은 그림에서 눌리지 않으니까 빼고 그려요.
+// 차트를 PNG로. 이미지용 프롬프트와 복사하기 버튼은 일부러 안 그려요.
 async function chartPng(character) {
   const chart = character.chart;
   const handle = handleOf(character);

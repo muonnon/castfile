@@ -46,10 +46,14 @@ function chartCard(character, snsHref) {
         el('div', { class: 'cc-label' }, chart.introLabel),
         el('div', { class: 'cc-intro' }, chart.intro)),
       el('div', {},
+        el('div', { class: 'cc-label cc-note-label' }, chart.noteLabel),
+        el('div', { class: 'cc-note' }, chart.note)),
+      // 프롬프트를 썼을 때만 칸과 복사 버튼이 생겨요. (비어 있으면 null이라 안 들어가요)
+      chart.prompt.trim() ? el('div', {},
         el('div', { class: 'cc-note-head' },
-          el('span', { class: 'cc-label' }, chart.noteLabel),
+          el('span', { class: 'cc-label' }, chart.promptLabel),
           el('button', { class: 'cc-copy', type: 'button' }, '복사하기')),
-        el('div', { class: 'cc-note' }, chart.note))));
+        el('div', { class: 'cc-note cc-prompt' }, chart.prompt)) : null));
 }
 
 /**
@@ -92,7 +96,7 @@ function setupCopy() {
   document.addEventListener('click', async (event) => {
     const button = event.target.closest('.cc-copy');
     if (!button) return; // 복사 버튼이 아닌 곳을 누른 경우
-    const text = button.closest('.cc-chart').querySelector('.cc-note').textContent;
+    const text = button.closest('.cc-chart').querySelector('.cc-prompt').textContent;
     let ok = false;
     try {
       await navigator.clipboard.writeText(text);

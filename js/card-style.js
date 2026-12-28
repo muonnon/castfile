@@ -30,9 +30,11 @@ const CARD_CSS = `
 .cc-handle { display: inline-block; padding: 10px 0; color: #a63232; font-weight: 700; }
 .cc-label { font-size: 13px; font-weight: 700; color: #5b6167; }
 .cc-intro { font-size: 20px; min-height: 30px; }
+.cc-note-label { margin-bottom: 8px; }
 .cc-note-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .cc-card .cc-copy { flex: none; min-height: 44px; padding: 0 16px; border: 1.5px solid #26292d; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 700; }
 .cc-note { background: #f6f7f7; border: 1px solid #d5d8db; border-radius: 6px; padding: 16px; min-height: 150px; line-height: 1.7; white-space: pre-wrap; }
+.cc-prompt { min-height: 0; }
 
 /* ----- SNS: 시간순 기록지 ----- */
 .cc-sns { max-width: 560px; background: #fff; border-radius: 10px; overflow: hidden; }

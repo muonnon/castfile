@@ -10,6 +10,8 @@ const CHART_FIELDS = {
   'intro': 'intro',
   'note-label': 'noteLabel',
   'note': 'note',
+  'prompt-label': 'promptLabel',
+  'prompt': 'prompt',
 };
 
 // 드롭다운에 나오는 제목들. 여기에 한 줄 추가하면 목록에도 생겨요.
