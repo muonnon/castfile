@@ -1,0 +1,191 @@
+/* ==========================================================
+   사이트 화면(메뉴, 입력칸, 버튼, 모아보기)의 디자인
+   ※ 차트와 SNS 카드 자체의 디자인은 js/card-style.js에 있어요.
+   ========================================================== */
+
+/* 색을 변수로 모아뒀어요. 여기만 바꾸면 전체 색이 바뀌어요. */
+:root {
+  --ink: #26292d;      /* 글자, 진한 버튼 */
+  --muted: #5b6167;    /* 설명 글자 */
+  --bg: #e3e5e7;       /* 바탕 */
+  --panel: #f6f7f7;    /* 왼쪽, 오른쪽 패널 */
+  --line: #d5d8db;     /* 연한 선 */
+  --border: #8b9096;   /* 입력칸 테두리 */
+  --red: #a63232;      /* 포인트 색 */
+}
+
+* { box-sizing: border-box; }
+/* hidden 속성이 붙으면 display 설정이 뭐든 무조건 숨겨요 */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 "IBM Plex Sans KR", sans-serif;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+small { font-size: 13px; color: var(--muted); font-weight: 400; }
+h1 { margin: 0; font-size: 24px; }
+h2 { margin: 0; font-size: 18px; }
+hr { width: 100%; margin: 0; border: 0; border-top: 1px solid #c3c7cb; }
+
+/* 키보드(Tab)로 이동할 때 지금 위치를 보여주는 테두리 */
+:focus-visible, .file-btn:focus-within, .drop:focus-within { outline: 3px solid #4a7fb5; outline-offset: 2px; }
+
+/* ---------- 맨 위 메뉴 ---------- */
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px;
+  min-height: 60px; padding: 8px 28px;
+  background: var(--ink); color: #fff;
+}
+.logo { font-size: 18px; }
+.tabs { display: flex; gap: 4px; }
+.tabs a { padding: 10px 16px; border-radius: 6px; color: var(--line); text-decoration: none; }
+.tabs a[aria-current="page"] { background: #fff; color: var(--ink); font-weight: 700; }
+.save-status { margin-left: auto; font-size: 13px; color: var(--line); }
+
+/* ---------- 차트/SNS 작성 화면: 왼쪽 입력, 가운데 미리보기, 오른쪽 저장 ---------- */
+.view { flex: 1; }
+.editor { display: grid; grid-template-columns: 330px minmax(0, 1fr) 250px; }
+.panel { padding: 28px; background: var(--panel); display: flex; flex-direction: column; }
+.form { gap: 18px; }
+.save { gap: 12px; }
+.preview { padding: 44px 28px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-name { font-weight: 500; }
+
+input[type="text"], input[type="search"], input[type="time"], textarea, select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 6px; background: #fff;
+}
+textarea { padding: 10px 12px; resize: vertical; }
+input.time { width: 150px; }
+/* 항목명을 바꾸는 회색 칸 */
+input[type="text"].label-input { border-style: dashed; background: #eceeef; font-weight: 700; padding: 0 10px; }
+
+.row-list { display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 84px minmax(0, 1fr) 36px; gap: 6px; }
+.row-remove { border: 0; background: transparent; color: var(--muted); font-size: 20px; padding: 0; }
+
+/* ---------- 버튼 ---------- */
+.btn {
+  min-height: 46px; padding: 8px 14px; border: 1.5px solid var(--ink); border-radius: 6px;
+  background: #fff; font-weight: 700; text-align: center; text-decoration: none; color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+}
+.btn:hover { background: #eceeef; }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.dark:hover { background: #42474d; }
+.btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.primary:hover { background: #8a2727; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.btn-dashed { min-height: 44px; border: 1.5px dashed #6b7177; border-radius: 6px; background: transparent; font-weight: 500; }
+.btn-link {
+  min-height: 44px; border: 0; background: transparent; text-decoration: underline;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-plain { min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; display: flex; align-items: center; }
+.btn-plain:hover { background: #eceeef; }
+
+/* 파일 선택: 투명한 입력칸을 버튼 전체에 덮어요 */
+.file-btn, .drop { position: relative; cursor: pointer; }
+.file-btn input, .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.drop {
+  min-height: 84px; padding: 12px; border: 1.5px dashed #6b7177; border-radius: 6px; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+
+/* ---------- 모아보기 (파일 탐색기 느낌) ---------- */
+#view-folder { padding: 32px; display: flex; }
+.window { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.window-title { background: var(--line); padding: 10px 18px; }
+.window-title h1 { font-size: 16px; }
+.window-bar { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.path { flex: 999 1 260px; min-width: 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; overflow-wrap: anywhere; }
+.window-bar input { flex: 1 1 200px; }
+.window-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 18px; border-bottom: 1px solid var(--line); }
+.window-body { flex: 1; display: grid; grid-template-columns: 210px minmax(0, 1fr) 260px; }
+.folder-list { background: var(--panel); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+.folder-list button { min-height: 44px; padding: 6px 12px; border: 0; border-radius: 6px; background: transparent; text-align: left; overflow-wrap: anywhere; display: flex; align-items: center; gap: 10px; }
+.folder-list button[aria-pressed="true"] { background: var(--line); font-weight: 700; }
+.folder-list svg { flex: none; }
+.folder-edit { margin-top: 12px; display: flex; gap: 4px; }
+.folder-list .folder-edit button { font-size: 13px; text-decoration: underline; padding: 6px 8px; }
+.char-grid { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; align-content: start; }
+.char-item { border: 1.5px solid transparent; border-radius: 8px; background: #fff; padding: 16px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-wrap: anywhere; min-width: 0; }
+.char-item:hover { background: var(--panel); }
+.char-item[aria-pressed="true"] { border-color: var(--ink); background: #eceeef; }
+.char-item span { max-width: 100%; font-weight: 500; }
+.empty { grid-column: 1 / -1; color: var(--muted); margin: 0; }
+.char-detail { padding: 24px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.char-detail img, .detail-photo { width: 100%; height: 200px; object-fit: cover; background: var(--bg); }
+.char-detail strong { font-size: 20px; overflow-wrap: anywhere; }
+.window-status { padding: 10px 18px; background: var(--panel); border-top: 1px solid var(--line); font-size: 13px; }
+
+/* ---------- 묻는 창, 알림 ---------- */
+dialog { width: min(360px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 10px; color: var(--ink); }
+dialog::backdrop { background: rgb(38 41 45 / 55%); }
+dialog p { margin: 0 0 16px; white-space: pre-line; overflow-wrap: anywhere; }
+.ask-buttons { display: flex; gap: 8px; margin-top: 16px; }
+.ask-buttons .btn { flex: 1; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px;
+  border-radius: 6px; background: var(--ink); color: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 25%); z-index: 10;
+}
+
+/* ---------- 캐릭터 페이지 (읽기 전용) ---------- */
+.make-mine { margin-left: auto; padding: 10px 0; color: #fff; }
+.page { width: 100%; max-width: 1040px; margin: 0 auto; padding: 40px 24px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.page-head h1 { overflow-wrap: anywhere; }
+.page-head a { padding: 10px 0; color: var(--ink); }
+.page-card { padding-top: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.chips button { min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.page-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.page-item { background: #fff; border-radius: 8px; overflow: hidden; color: var(--ink); text-decoration: none; display: flex; flex-direction: column; }
+.page-item:hover { outline: 2px solid var(--ink); }
+.page-item img, .page-item .no-photo { width: 100%; height: 190px; object-fit: cover; display: flex; align-items: center; justify-content: center; background: var(--panel); }
+.page-item strong { padding: 12px 14px 0; overflow-wrap: anywhere; }
+.page-item small { padding: 2px 14px 14px; overflow-wrap: anywhere; }
+
+dialog.wide { width: min(560px, calc(100vw - 32px)); }
+dialog.wide h2 { margin-bottom: 12px; }
+.steps { margin: 0 0 16px; padding-left: 22px; display: flex; flex-direction: column; gap: 20px; }
+.steps li > * { margin-top: 8px; }
+.steps li > strong { display: block; margin-top: 0; }
+.steps li > small { display: block; }
+.steps .btn { width: 100%; }
+dialog.wide > .btn { width: 100%; }
+.picks { max-height: 200px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+.picks label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; overflow-wrap: anywhere; }
+.picks input { width: 20px; height: 20px; flex: none; accent-color: var(--red); }
+.page-link { overflow-wrap: anywhere; font-weight: 700; }
+
+/* ---------- 화면이 좁아지면 세로로 쌓아요 ---------- */
+@media (max-width: 1080px) {
+  .editor { grid-template-columns: 310px minmax(0, 1fr); }
+  .save { grid-column: 1 / -1; }
+  .window-body { grid-template-columns: 180px minmax(0, 1fr); }
+  .char-detail { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 720px) {
+  .top { padding: 8px 16px; }
+  .editor, .window-body { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 24px 16px; }
+  .preview { padding: 36px 12px; }
+  #view-folder { padding: 12px; }
+  .folder-list { flex-direction: row; flex-wrap: wrap; }
+  .folder-edit { margin-top: 0; }
+  .char-grid { padding: 16px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  /* 아이폰은 입력칸 글자가 16px보다 작으면 화면을 확대해버려요 */
+  input, textarea, select { font-size: 16px !important; }
+}

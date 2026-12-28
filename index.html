@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>castfile</title>
+  <meta name="description" content="캐릭터 차트와 캐릭터 SNS를 만드는 사이트">
+
+  <!--
+    [보안] CSP(Content Security Policy): 이 페이지가 불러와도 되는 것들의 목록
+    - default-src 'none' : 아래에 적지 않은 것은 전부 막음.
+    - script-src 'self'  : 내 사이트에 있는 js 파일만 실행. (HTML 안에 끼워 넣은 스크립트 실행X)
+    - connect-src : 캐릭터 페이지 파일을 읽어올 수 있는 곳. 깃허브만 허용.
+    - img-src data: blob: : 브라우저 안에서 만든 그림만 보여줌. (외부 그림 주소 차단)
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== 상단메뉴 =====
+       href="#chart"처럼 #이 붙은 주소는 페이지를 새로 열지 않고 주소 끝부분만 바꿔요.
+       js/app.js가 그 변화를 보고 화면을 바꿔요. -->
+  <header class="top">
+    <strong class="logo">castfile</strong>
+    <!-- 남의 페이지를 볼 때는 메뉴 대신 이 링크가 보여요 -->
+    <a id="make-mine" class="make-mine" href="#chart" hidden>나도 만들기</a>
+    <nav id="tabs" class="tabs" aria-label="화면">
+      <a href="#folder" data-tab="folder">모아보기</a>
+      <a href="#chart" data-tab="chart">차트</a>
+      <a href="#sns" data-tab="sns">SNS</a>
+    </nav>
+    <span id="save-status" class="save-status" role="status"></span>
+  </header>
+
+  <!-- ===== 1-1 차트 만들기 ===== -->
+  <main id="view-chart" class="view editor" hidden>
+    <section class="panel form">
+      <h1>차트 작성</h1>
+
+      <div class="field">
+        <label class="field-name" for="title-select">차트 제목</label>
+        <!-- 목록의 항목은 js/chart.js의 TITLE_PRESETS에서 채워요 -->
+        <select id="title-select"></select>
+        <!-- '직접 입력'을 골랐을 때만 보이는 칸 -->
+        <input id="title-custom" type="text" maxlength="40" aria-label="직접 쓰는 차트 제목" placeholder="제목을 써주세요" hidden>
+      </div>
+
+      <div class="field">
+        <span class="field-name">사진</span>
+        <!-- 파일 입력칸을 투명하게 만들어 버튼 위에 덮어두는 방식이에요. 버튼을 누르면 사실은 입력칸이 눌려요. -->
+        <label class="btn file-btn"><span id="photo-text">내 기기에서 사진 선택</span>
+          <input id="photo-input" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button id="photo-remove" class="btn-link" type="button" hidden>사진 빼기</button>
+      </div>
+
+      <div class="field">
+        <span class="field-name">기본 항목 <small>회색 칸에서 항목명을 바꿔요</small></span>
+        <!-- 항목 줄은 개수가 바뀌니까 js/chart.js가 만들어 넣어요 -->
+        <div id="row-list" class="row-list"></div>
+        <button id="row-add" class="btn-dashed" type="button">항목 추가</button>
+      </div>
+
+      <label class="field"><span class="field-name">SNS 아이디</span>
+        <input id="sns-id" type="text" maxlength="40" placeholder="@char_snsid" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+
+      <div class="field">
+        <input id="intro-label" class="label-input" type="text" maxlength="20" aria-label="한 줄 칸 항목명">
+        <input id="intro" type="text" maxlength="200" aria-label="한 줄 칸 내용" placeholder="한 줄 소개">
+      </div>
+
+      <div class="field">
+        <input id="note-label" class="label-input" type="text" maxlength="20" aria-label="긴 글 칸 항목명">
+        <textarea id="note" rows="6" maxlength="20000" aria-label="긴 글 칸 내용" placeholder="자세한 설명이나 프롬프트"></textarea>
+      </div>
+
+      <div class="field">
+        <span class="field-name">연결할 SNS 파일</span>
+        <label class="drop">여기에 파일을 놓거나 눌러서 선택
+          <small>SNS 화면에서 저장한 작업 파일(.json)</small>
+          <input id="sns-file" type="file" accept=".json,application/json"></label>
+      </div>
+    </section>
+
+    <!-- 미리보기: js/card.js가 만든 차트가 여기에 들어와요 -->
+    <section id="chart-preview" class="preview" aria-label="차트 미리보기"></section>
+
+    <aside class="panel save">
+      <h2>저장하기</h2>
+      <button id="chart-png" class="btn primary" type="button">이미지로 저장</button>
+      <small>차트만 PNG 그림으로</small>
+      <button id="chart-html" class="btn" type="button">홈페이지용 파일로 저장</button>
+      <small>차트와 SNS가 함께 든 HTML</small>
+      <button id="chart-json" class="btn" type="button">작업 파일로 저장</button>
+      <small>나중에 불러와서 이어서 수정</small>
+      <label class="btn-link file-btn">작업 파일 불러오기
+        <input class="import-input" type="file" accept=".json,application/json"></label>
+    </aside>
+  </main>
+
+  <!-- ===== 1-2 SNS 만들기 ===== -->
+  <main id="view-sns" class="view editor" hidden>
+    <section class="panel form">
+      <h1>SNS 작성</h1>
+
+      <div class="field">
+        <span class="field-name">프로필 사진</span>
+        <label class="btn file-btn"><span id="avatar-text">내 기기에서 사진 선택</span>
+          <input id="avatar-input" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button id="avatar-remove" class="btn-link" type="button" hidden>사진 빼기</button>
+      </div>
+
+      <label class="field"><span class="field-name">계정 이름</span>
+        <input id="sns-name" type="text" maxlength="40" placeholder="비워두면 캐릭터 이름"></label>
+      <label class="field"><span class="field-name">소개말</span>
+        <input id="sns-bio" type="text" maxlength="200"></label>
+
+      <hr>
+      <h2 id="post-title">새 글</h2>
+      <label class="field"><span class="field-name">시각</span>
+        <input id="post-time" class="time" type="time"></label>
+      <label class="field"><span class="field-name">내용</span>
+        <textarea id="post-text" rows="4" maxlength="2000" placeholder="캐릭터가 쓸 법한 글"></textarea></label>
+      <div class="field">
+        <label class="btn file-btn"><span id="post-image-text">그림 첨부</span>
+          <input id="post-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button id="post-image-remove" class="btn-link" type="button" hidden>그림 빼기</button>
+      </div>
+      <button id="post-save" class="btn dark" type="button">글 추가</button>
+      <button id="post-cancel" class="btn-link" type="button" hidden>수정 취소</button>
+    </section>
+
+    <section id="sns-preview" class="preview" aria-label="SNS 미리보기"></section>
+
+    <aside class="panel save">
+      <h2>저장하기</h2>
+      <button id="sns-png" class="btn primary" type="button">이미지로 저장</button>
+      <small>SNS만 PNG 그림으로</small>
+      <button id="sns-html" class="btn" type="button">홈페이지용 파일로 저장</button>
+      <small>SNS만 든 HTML</small>
+      <button id="sns-json" class="btn" type="button">작업 파일로 저장</button>
+      <small>차트의 ‘연결할 SNS 파일’에 넣는 파일</small>
+      <label class="btn-link file-btn">작업 파일 불러오기
+        <input class="import-input" type="file" accept=".json,application/json"></label>
+    </aside>
+  </main>
+
+  <!-- ===== 2-1 모아보기 ===== -->
+  <main id="view-folder" class="view" hidden>
+    <div class="window">
+      <div class="window-title"><h1>내 캐릭터</h1></div>
+      <div class="window-bar">
+        <div class="path" aria-label="현재 위치">내 캐릭터 › <strong id="folder-path"></strong></div>
+        <input id="search" type="search" placeholder="이름으로 검색" aria-label="캐릭터 검색">
+      </div>
+      <div class="window-tools">
+        <button id="char-new" class="btn primary" type="button">새 캐릭터</button>
+        <button id="folder-new" class="btn-plain" type="button">새 폴더</button>
+        <label class="btn-plain file-btn">파일 불러오기
+          <input class="import-input" type="file" accept=".json,application/json"></label>
+        <button id="page-open" class="btn-plain" type="button">내 페이지 만들기</button>
+        <button id="backup" class="btn-plain" type="button">전체 백업</button>
+      </div>
+      <div class="window-body">
+        <nav id="folder-list" class="folder-list" aria-label="폴더"></nav>
+        <section id="char-grid" class="char-grid" aria-label="캐릭터 파일"></section>
+        <aside id="char-detail" class="char-detail" aria-label="선택한 캐릭터"></aside>
+      </div>
+      <div id="folder-count" class="window-status"></div>
+    </div>
+  </main>
+
+  <!-- ===== 캐릭터 페이지 (읽기 전용) =====
+       주소가 #@깃허브아이디 일 때 보여요. 내용은 js/page.js가 채워요. -->
+  <main id="view-page" class="view page" hidden></main>
+
+  <!-- ===== '내 페이지 만들기' 창 ===== -->
+  <dialog id="page-dialog" class="wide" aria-labelledby="page-dialog-title">
+    <h2 id="page-dialog-title">내 페이지 만들기</h2>
+    <p>캐릭터를 내 깃허브에 올리면, 링크를 받은 사람이 읽을 수 있어요. 올린 내용은 누구나 볼 수 있으니 공개해도 되는 캐릭터만 골라주세요.</p>
+    <ol class="steps">
+      <li><strong>공개할 캐릭터 고르기</strong>
+        <div id="page-picks" class="picks"></div></li>
+      <li><strong>페이지 파일 저장하기</strong>
+        <button id="page-save" class="btn primary" type="button">castfile.json 저장</button>
+        <small>파일 이름은 꼭 castfile.json이어야 해요. 뒤에 (1)이 붙었다면 지워주세요.</small></li>
+      <li><strong>내 깃허브에 올리기</strong>
+        <small>github.com에서 저장소를 새로 만들어요. 이름은 castfile-page, 종류는 Public, README 추가는 켜기. 그다음 Add file, Upload files를 차례로 눌러 파일을 올리고 Commit changes를 눌러요.</small></li>
+      <li><strong>링크 받기</strong>
+        <input id="github-id" type="text" maxlength="39" placeholder="깃허브 아이디" aria-label="깃허브 아이디" autocapitalize="off" autocomplete="off" spellcheck="false">
+        <div id="page-link" class="page-link"></div>
+        <button id="page-copy" class="btn" type="button">링크 복사</button></li>
+    </ol>
+    <p><small>고친 내용은 2번과 3번을 다시 하면 바뀌어요. 바뀐 내용이 보이기까지 5분쯤 걸릴 수 있어요.</small></p>
+    <button id="page-close" class="btn dark" type="button">닫기</button>
+  </dialog>
+
+  <!-- 묻는 창. js/app.js의 ask()가 사용해요 -->
+  <dialog id="ask" aria-labelledby="ask-title">
+    <p id="ask-title"></p>
+    <input id="ask-input" type="text" maxlength="30" aria-labelledby="ask-title">
+    <div class="ask-buttons">
+      <button id="ask-no" class="btn" type="button">취소</button>
+      <button id="ask-yes" class="btn dark" type="button">확인</button>
+    </div>
+  </dialog>
+
+  <!-- 잠깐 떴다 사라지는 알림 -->
+  <div id="toast" class="toast" role="alert" hidden></div>
+
+  <!-- 순서가 중요해요! 아래 파일이 위 파일의 함수를 가져다 써요. -->
+  <script src="js/safe.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/card-style.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/image.js"></script>
+  <script src="js/files.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/sns.js"></script>
+  <script src="js/folder.js"></script>
+  <script src="js/page.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
