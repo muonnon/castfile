@@ -166,10 +166,8 @@
       <div class="window-tools">
         <button id="char-new" class="btn primary" type="button">새 캐릭터</button>
         <button id="folder-new" class="btn-plain" type="button">새 폴더</button>
-        <label class="btn-plain file-btn">파일 불러오기
-          <input class="import-input" type="file" accept=".json,application/json"></label>
-        <button id="page-update" class="btn-plain" type="button">내 페이지 업데이트</button>
-        <button id="page-open" class="btn-plain" type="button">내 페이지 설정</button>
+        <button id="page-go" class="btn-plain" type="button">내 페이지</button>
+        <button id="page-open" class="btn-plain" type="button">페이지 설정</button>
         <button id="backup" class="btn-plain" type="button">전체 백업</button>
       </div>
       <div class="window-body">
@@ -177,7 +175,9 @@
         <section id="char-grid" class="char-grid" aria-label="캐릭터 파일"></section>
         <aside id="char-detail" class="char-detail" aria-label="선택한 캐릭터"></aside>
       </div>
-      <div class="window-status"><span id="folder-count"></span><span id="page-status"></span></div>
+      <div class="window-status"><span id="folder-count"></span><span class="page-status"><span id="page-status"></span>
+        <!-- 안 올린 수정이 있을 때만 보이는 버튼 -->
+        <button id="page-update" class="link" type="button" hidden>지금 업데이트</button></span></div>
     </div>
   </main>
 
@@ -185,9 +185,9 @@
        주소가 #@깃허브아이디 일 때 보여요. 내용은 js/page.js가 채워요. -->
   <main id="view-page" class="view page" hidden></main>
 
-  <!-- ===== '내 페이지 설정' 창 ===== 동작은 js/publish.js에 있어요 -->
+  <!-- ===== '페이지 설정' 창 ===== 동작은 js/publish.js에 있어요 -->
   <dialog id="page-dialog" class="wide" aria-labelledby="page-dialog-title">
-    <h2 id="page-dialog-title">내 페이지 설정</h2>
+    <h2 id="page-dialog-title">페이지 설정</h2>
     <p>캐릭터를 내 깃허브에 올리면, 링크를 받은 사람이 읽을 수 있어요. 올린 내용은 누구나 볼 수 있으니 공개해도 되는 캐릭터만 골라주세요.</p>
     <ol class="steps">
       <li><strong>공개할 캐릭터 고르기</strong>

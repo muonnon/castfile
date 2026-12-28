@@ -93,12 +93,15 @@ function rememberPublished(text, auto) {
 function renderPageStatus() {
   const { hash, auto } = state.published;
   let message = '';
+  let changed = false;
   if (hash) {
-    if (hash !== hashText(pageFileText())) message = '내 페이지에 반영 안 된 수정이 있어요';
+    changed = hash !== hashText(pageFileText());
+    if (changed) message = '내 페이지에 반영 안 된 수정이 있어요';
     // 직접 올리는 방식은 정말 올렸는지 알 수 없어서, 파일을 받은 것까지만 말해요
     else message = auto ? '내 페이지가 최신이에요' : '마지막으로 받은 페이지 파일과 같아요';
   }
   $('#page-status').textContent = message;
+  $('#page-update').hidden = !changed;
 }
 
 /* ---------- 올리기 ---------- */
@@ -132,7 +135,7 @@ async function uploadPage(id, blob) {
 
   // 1) 이미 있는 파일을 바꾸려면 그 파일의 번호표(sha)가 필요해요
   const listResponse = await callGithub(folder);
-  if (listResponse.status === 401) throw new Error('토큰이 만료됐거나 틀려요. 내 페이지 설정에서 새로 넣어주세요.');
+  if (listResponse.status === 401) throw new Error('토큰이 만료됐거나 틀려요. 페이지 설정에서 새로 넣어주세요.');
   let sha;
   if (listResponse.ok) {
     const files = await listResponse.json();
@@ -192,7 +195,17 @@ async function updatePage() {
   }
 }
 
-/* ---------- '내 페이지 설정' 창 ---------- */
+/** '내 페이지' 버튼: 내 페이지를 새 탭에서 열어요. 만들던 화면은 그대로 남아 있어요. */
+function goMyPage() {
+  if (!myPageLink()) {
+    openPageDialog();
+    toast('깃허브 아이디를 먼저 적어주세요.');
+    return;
+  }
+  window.open(myPageLink(), '_blank', 'noopener');
+}
+
+/* ---------- '페이지 설정' 창 ---------- */
 
 // 내 페이지 주소. location.href에서 # 앞부분만 떼어 써요.
 function myPageLink() {
@@ -232,6 +245,7 @@ function setupPublish() {
   // 올리는 동안 두 번 눌리지 않게 onSave가 버튼을 잠가줘요
   onSave('#page-update', updatePage, '');
   onSave('#page-update-2', updatePage, '');
+  $('#page-go').addEventListener('click', goMyPage);
   $('#page-open').addEventListener('click', openPageDialog);
   $('#page-close').addEventListener('click', () => $('#page-dialog').close());
   $('#page-copy').addEventListener('click', copyPageLink);

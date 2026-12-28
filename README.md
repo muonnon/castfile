@@ -34,7 +34,7 @@ github.com/acast/castfile-page 저장소의 castfile.json
 
 - `내아이디.github.io/castfile/acast`로 들어와도 `404.html`이 위 주소로 보내줍니다.
 - 페이지를 지우고 싶으면 본인이 `castfile-page` 저장소를 지우면 됩니다.
-- 자세한 순서는 사이트의 모아보기 > 내 페이지 설정에 있습니다.
+- 자세한 순서는 사이트의 모아보기 > 페이지 설정에 있습니다.
 
 ## 파일 구성 (읽는 순서 추천)
 
