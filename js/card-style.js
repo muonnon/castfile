@@ -29,7 +29,7 @@ const CARD_CSS = `
 .cc-row:first-child dd { font-weight: 700; }
 .cc-handle { display: inline-block; padding: 10px 0; color: #a63232; font-weight: 700; }
 .cc-label { font-size: 13px; font-weight: 700; color: #5b6167; }
-.cc-intro { font-size: 20px; min-height: 30px; }
+.cc-intro { font-size: 15px; min-height: 23px; }
 .cc-note-label { margin-bottom: 8px; }
 .cc-note-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .cc-card .cc-copy { flex: none; min-height: 44px; padding: 0 16px; border: 1.5px solid #26292d; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 700; }

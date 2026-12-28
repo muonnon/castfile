@@ -164,7 +164,7 @@ async function chartPng(character) {
   y = Math.max(y + 176, rowY) + 20;
 
   y += content.text(chart.introLabel, left, y, { size: 13, weight: 700, color: '#5b6167', width: inner });
-  y += content.text(chart.intro, left, y, { size: 20, width: inner }) + 20;
+  y += content.text(chart.intro, left, y, { size: 15, width: inner }) + 20;
   y += content.text(chart.noteLabel, left, y, { size: 13, weight: 700, color: '#5b6167', width: inner }) + 8;
 
   // 소견 칸: 글 높이를 먼저 알아야 배경 네모를 그릴 수 있어서 글을 따로 적어둬요
