@@ -47,6 +47,9 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid #c3c7cb; }
 .tabs { display: flex; gap: 4px; }
 .tabs a { padding: 10px 16px; border-radius: 6px; color: var(--line); text-decoration: none; }
 .tabs a[aria-current="page"] { background: #fff; color: var(--ink); font-weight: 700; }
+.sync-quick { min-height: 36px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: #fff; font-size: 14px; }
+.sync-quick:hover { background: #42474d; }
+.sync-quick:disabled { opacity: .6; cursor: wait; }
 .save-status { margin-left: auto; font-size: 13px; color: var(--line); }
 
 /* ---------- 차트/SNS 작성 화면: 왼쪽 입력, 가운데 미리보기, 오른쪽 저장 ---------- */

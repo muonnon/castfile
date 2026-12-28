@@ -82,6 +82,7 @@ function showTab() {
   $('#tabs').hidden = isPage;
   $('#save-status').hidden = isPage;
   $('#make-mine').hidden = !isPage;
+  renderSync();
   if (isPage) {
     saveNow();
     ['folder', 'chart', 'sns'].forEach((t) => { $('#view-' + t).hidden = true; });
@@ -111,6 +112,7 @@ setupChart();
 setupSns();
 setupFolder();
 setupPublish();
+setupSync();
 setupCopy();
 onFile('.import-input', (file) => importFile(file));
 
@@ -130,3 +132,4 @@ window.addEventListener('storage', (event) => {
 
 showTab();
 $('#save-status').textContent = '자동 저장 켜짐';
+checkRemote(); // 다른 기기에서 저장한 새 내용이 있는지 확인

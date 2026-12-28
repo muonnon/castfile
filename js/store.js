@@ -108,6 +108,7 @@ function saveNow() {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
     dirty = false;
     $('#save-status').textContent = '자동 저장됨';
+    renderSync();
   } catch (error) {
     // 저장 공간이 꽉 찼거나(보통 약 5MB) 브라우저가 저장을 막은 경우
     $('#save-status').textContent = '자동 저장 안 됨';

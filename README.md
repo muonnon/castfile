@@ -36,6 +36,10 @@ github.com/acast/castfile-page 저장소의 castfile.json
 - 페이지를 지우고 싶으면 본인이 `castfile-page` 저장소를 지우면 됩니다.
 - 자세한 순서는 사이트의 모아보기 > 페이지 설정에 있습니다.
 
+## PC·폰 이어하기
+
+전체 내용을 각자의 **비공개** 저장소 `castfile-save`에 저장하고 다른 기기에서 가져옵니다. 저장소가 공개 상태면 저장하지 않습니다.
+
 ## 파일 구성 (읽는 순서 추천)
 
 | 순서 | 파일 | 하는 일 |
@@ -48,10 +52,11 @@ github.com/acast/castfile-page 저장소의 castfile.json
 | 6 | `js/folder.js` | 모아보기 |
 | 7 | `js/page.js` | 남의 깃허브에서 캐릭터 페이지 읽어오기 |
 | 8 | `js/publish.js` | 내 페이지 업데이트 (파일 받기, 자동 올리기) |
-| 9 | `js/app.js` | 탭 전환과 시작 |
-| 10 | `js/safe.js` | 불러온 데이터 검사 |
-| 11 | `js/files.js` | 파일 저장과 불러오기 |
-| 12 | `js/image.js` | 사진 줄이기, PNG 그리기 |
+| 9 | `js/sync.js` | PC와 폰에서 이어서 편집하기 |
+| 10 | `js/app.js` | 탭 전환과 시작 |
+| 11 | `js/safe.js` | 불러온 데이터 검사 |
+| 12 | `js/files.js` | 파일 저장과 불러오기 |
+| 13 | `js/image.js` | 사진 줄이기, PNG 그리기 |
 
 디자인은 `css/style.css`(사이트)와 `js/card-style.js`(차트, SNS 카드)에 있습니다.
 

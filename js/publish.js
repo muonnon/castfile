@@ -48,6 +48,7 @@ function renderToken() {
   const on = Boolean(getToken());
   $('#token-status').textContent = on ? '자동 올리기가 켜져 있어요.' : '';
   $('#token-remove').hidden = !on;
+  renderSync(); // 토큰이 있어야 쓸 수 있는 이어하기 버튼도 같이 바꿔요
 }
 
 /* ---------- 올릴 내용 만들기 ---------- */
@@ -116,44 +117,46 @@ function toBase64(blob) {
   });
 }
 
-// 깃허브 API에 요청 보내기
-async function callGithub(path, options = {}) {
+// 깃허브 API에 요청 보내기. accept = 받고 싶은 응답 형식
+async function callGithub(path, { accept = 'application/vnd.github+json', ...options } = {}) {
+  let response;
   try {
-    return await fetch('https://api.github.com' + path, {
+    response = await fetch('https://api.github.com' + path, {
       ...options,
       cache: 'no-store',
       credentials: 'omit',
-      headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + getToken() },
+      headers: { Accept: accept, Authorization: 'Bearer ' + getToken() },
     });
   } catch (error) {
     throw new Error('깃허브에 연결하지 못했어요. 인터넷을 확인해주세요.');
   }
+  if (response.status === 401) throw new Error('토큰이 만료됐거나 틀려요. 페이지 설정에서 새로 넣어주세요.');
+  return response;
 }
 
-async function uploadPage(id, blob) {
-  const folder = `/repos/${id}/${PAGE_REPO}/contents/`;
+// 저장소에 있는 파일의 번호표(sha)를 가져와요. 내용이 바뀌면 번호표도 바뀌어요. 없으면 빈 글자.
+async function getFileSha(id, repo, fileName) {
+  const response = await callGithub(`/repos/${id}/${repo}/contents/`);
+  if (response.status === 404) return ''; // 저장소가 비어 있을 때도 404가 나와요
+  if (!response.ok) throw new Error('깃허브가 요청을 거절했어요. 토큰 권한을 확인해주세요.');
+  const files = await response.json();
+  const file = Array.isArray(files) ? files.find((f) => f.name === fileName) : null;
+  return file ? file.sha : '';
+}
 
-  // 1) 이미 있는 파일을 바꾸려면 그 파일의 번호표(sha)가 필요해요
-  const listResponse = await callGithub(folder);
-  if (listResponse.status === 401) throw new Error('토큰이 만료됐거나 틀려요. 페이지 설정에서 새로 넣어주세요.');
-  let sha;
-  if (listResponse.ok) {
-    const files = await listResponse.json();
-    const old = Array.isArray(files) ? files.find((file) => file.name === PAGE_FILE) : null;
-    if (old) sha = old.sha;
-  } else if (listResponse.status !== 404) { // 404는 저장소가 비어 있을 때도 나와서 일단 계속해요
-    throw new Error('깃허브가 요청을 거절했어요. 토큰 권한을 확인해주세요.');
-  }
-
-  // 2) 파일 올리기. 커밋에 진짜 이메일이 남지 않게 깃허브의 가짜 주소를 적어요.
+/** 파일을 올리고 새 번호표(sha)를 돌려줘요. 이미 있는 파일을 바꿀 때는 지금 번호표(sha)를 같이 보내야 해요. */
+async function putFile(id, repo, fileName, text, sha, message) {
+  // 커밋에 진짜 이메일이 남지 않게 깃허브의 가짜 주소를 적어요
   const person = { name: id, email: `${id}@users.noreply.github.com` };
-  const response = await callGithub(folder + PAGE_FILE, {
+  const content = await toBase64(new Blob([text]));
+  const response = await callGithub(`/repos/${id}/${repo}/contents/${fileName}`, {
     method: 'PUT',
-    body: JSON.stringify({ message: 'castfile 페이지 업데이트', content: await toBase64(blob), sha, author: person, committer: person }),
+    // sha가 빈 글자면 undefined로 바꿔서 아예 안 보내요 (= 새 파일 만들기)
+    body: JSON.stringify({ message, content, sha: sha || undefined, author: person, committer: person }),
   });
-  if (response.ok) return;
+  if (response.ok) return (await response.json()).content.sha;
   if (response.status === 403 || response.status === 404) {
-    throw new Error('castfile-page 저장소에 올릴 수 없어요. 저장소가 있는지, 토큰에서 그 저장소와 Contents 쓰기 권한을 골랐는지 확인해주세요.');
+    throw new Error(`${repo} 저장소에 올릴 수 없어요. 저장소가 있는지, 토큰에서 그 저장소와 Contents 쓰기 권한을 골랐는지 확인해주세요.`);
   }
   if (response.status === 409 || response.status === 422) throw new Error('다른 곳에서 먼저 바뀌었어요. 한 번 더 눌러주세요.');
   throw new Error('깃허브에 올리지 못했어요. 잠시 뒤에 다시 해주세요.');
@@ -183,7 +186,8 @@ async function updatePage() {
 
   if (getToken()) {
     toast('올리는 중…');
-    await uploadPage(id, blob);
+    const sha = await getFileSha(id, PAGE_REPO, PAGE_FILE);
+    await putFile(id, PAGE_REPO, PAGE_FILE, text, sha, 'castfile 페이지 업데이트');
     pageCache.delete(id); // 기억해둔 옛날 페이지를 버려요
     rememberPublished(text, true);
     toast('내 페이지에 올렸어요. 5분쯤 안에 바뀐 내용이 보여요.');
