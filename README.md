@@ -34,7 +34,7 @@ github.com/acast/castfile-page 저장소의 castfile.json
 
 - `내아이디.github.io/castfile/acast`로 들어와도 `404.html`이 위 주소로 보내줍니다.
 - 페이지를 지우고 싶으면 본인이 `castfile-page` 저장소를 지우면 됩니다.
-- 자세한 순서는 사이트의 모아보기 > 내 페이지 만들기에 있습니다.
+- 자세한 순서는 사이트의 모아보기 > 내 페이지 설정에 있습니다.
 
 ## 파일 구성 (읽는 순서 추천)
 
@@ -47,10 +47,11 @@ github.com/acast/castfile-page 저장소의 castfile.json
 | 5 | `js/sns.js` | 글 추가, 수정, 삭제 |
 | 6 | `js/folder.js` | 모아보기 |
 | 7 | `js/page.js` | 남의 깃허브에서 캐릭터 페이지 읽어오기 |
-| 8 | `js/app.js` | 탭 전환과 시작 |
-| 9 | `js/safe.js` | 불러온 데이터 검사 |
-| 10 | `js/files.js` | 파일 저장과 불러오기 |
-| 11 | `js/image.js` | 사진 줄이기, PNG 그리기 |
+| 8 | `js/publish.js` | 내 페이지 업데이트 (파일 받기, 자동 올리기) |
+| 9 | `js/app.js` | 탭 전환과 시작 |
+| 10 | `js/safe.js` | 불러온 데이터 검사 |
+| 11 | `js/files.js` | 파일 저장과 불러오기 |
+| 12 | `js/image.js` | 사진 줄이기, PNG 그리기 |
 
 디자인은 `css/style.css`(사이트)와 `js/card-style.js`(차트, SNS 카드)에 있습니다.
 

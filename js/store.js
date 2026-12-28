@@ -8,6 +8,7 @@ const OLD_STORE_KEY = 'charchart-v1'; // 예전 이름으로 저장된 내용이
 
 /* 전체 데이터의 모양
    state = {
+     published : 마지막으로 페이지에 올린 내용의 지문(hash)과 방법 (js/publish.js)
      githubId  : '내 페이지' 창에 적은 깃허브 아이디
      currentId : 지금 편집 중인 캐릭터의 id
      folders   : [{ id, name }]
@@ -68,7 +69,8 @@ function cleanState(raw) {
       },
     };
   });
-  return { githubId: cleanText(raw.githubId, 39), currentId: cleanText(raw.currentId, 40), folders, characters };
+  const published = raw.published && typeof raw.published === 'object' ? raw.published : {};
+  return { published: { hash: cleanText(published.hash, 40), auto: published.auto === true }, githubId: cleanText(raw.githubId, 39), currentId: cleanText(raw.currentId, 40), folders, characters };
 }
 
 // 페이지를 열 때 저장된 내용을 꺼내요
@@ -81,7 +83,7 @@ function loadState() {
     // 내용이 깨져서 못 읽으면, 덮어쓰기 전에 원본을 따로 남겨둬요
     try { if (text) localStorage.setItem(STORE_KEY + '-broken', text); } catch (e) { /* 저장 공간이 막힌 경우 */ }
   }
-  if (!state) state = { githubId: '', currentId: '', folders: [], characters: [] };
+  if (!state) state = { published: { hash: '', auto: false }, githubId: '', currentId: '', folders: [], characters: [] };
   if (state.characters.length === 0) state.characters.push(makeCharacter()); // 최소 한 명은 있게
   state.currentId = current().id;
 }

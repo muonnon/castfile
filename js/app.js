@@ -7,10 +7,13 @@
 // 화면 아래에 잠깐 뜨는 알림
 let toastTimer = 0;
 function toast(message) {
-  $('#toast').textContent = message;
-  $('#toast').hidden = false;
+  const box = $('#toast');
+  box.textContent = message;
+  // popover는 묻는 창이 떠 있어도 그 위에 보여요. 닫았다 다시 열어야 맨 위로 올라와요.
+  if (box.matches(':popover-open')) box.hidePopover();
+  box.showPopover();
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 3500);
+  toastTimer = setTimeout(() => box.hidePopover(), 4500);
 }
 
 /**
@@ -54,11 +57,12 @@ function onFile(selector, action) {
 }
 
 // 저장 버튼에 할 일 연결. 만드는 동안은 버튼을 잠가서 두 번 눌리지 않게 해요.
-function onSave(selector, action) {
+// failText = 실패했을 때 오류 설명 앞에 붙일 말
+function onSave(selector, action, failText = '저장하지 못했어요. ') {
   const button = $(selector);
   button.addEventListener('click', async () => {
     button.disabled = true;
-    try { await action(); } catch (error) { toast('저장하지 못했어요. ' + error.message); }
+    try { await action(); } catch (error) { toast(failText + error.message); }
     button.disabled = false;
   });
 }
@@ -106,7 +110,7 @@ loadState();
 setupChart();
 setupSns();
 setupFolder();
-setupPage();
+setupPublish();
 setupCopy();
 onFile('.import-input', (file) => importFile(file));
 

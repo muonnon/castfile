@@ -79,10 +79,16 @@ function renderDetail() {
   select.value = character.folderId;
   select.addEventListener('change', () => { character.folderId = select.value; renderFolder(); scheduleSave(); });
 
+  // 내 페이지에 공개할지 고르는 체크칸
+  const publicBox = el('input', { type: 'checkbox' });
+  publicBox.checked = character.isPublic;
+  publicBox.addEventListener('change', () => { character.isPublic = publicBox.checked; renderPageStatus(); scheduleSave(); });
+
   $('#char-detail').replaceChildren(
     photo ? el('img', { src: photo, alt: nameOf(character) + ' 사진' }) : el('div', { class: 'detail-photo' }),
     el('strong', {}, nameOf(character)),
     select,
+    el('label', { class: 'check' }, publicBox, '내 페이지에 공개'),
     el('a', { class: 'btn dark', href: '#chart' }, '차트 열기'),
     el('a', { class: 'btn', href: '#sns' }, 'SNS 열기'),
     el('button', { type: 'button', class: 'btn-link', onclick: () => removeCharacter(character) }, '캐릭터 삭제'),
@@ -96,6 +102,7 @@ function renderFolder() {
   renderFolderList();
   renderGrid();
   renderDetail();
+  renderPageStatus();
 }
 
 async function addFolder() {

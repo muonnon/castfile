@@ -10,10 +10,10 @@
     [보안] CSP(Content Security Policy): 이 페이지가 불러와도 되는 것들의 목록
     - default-src 'none' : 아래에 적지 않은 것은 전부 막음.
     - script-src 'self'  : 내 사이트에 있는 js 파일만 실행. (HTML 안에 끼워 넣은 스크립트 실행X)
-    - connect-src : 캐릭터 페이지 파일을 읽어올 수 있는 곳. 깃허브만 허용.
+    - connect-src : 캐릭터 페이지 파일을 읽고(raw) 올릴 수(api) 있는 곳. 깃허브만 허용.
     - img-src data: blob: : 브라우저 안에서 만든 그림만 보여줌. (외부 그림 주소 차단)
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://raw.githubusercontent.com https://api.github.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
 
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
@@ -168,7 +168,8 @@
         <button id="folder-new" class="btn-plain" type="button">새 폴더</button>
         <label class="btn-plain file-btn">파일 불러오기
           <input class="import-input" type="file" accept=".json,application/json"></label>
-        <button id="page-open" class="btn-plain" type="button">내 페이지 만들기</button>
+        <button id="page-update" class="btn-plain" type="button">내 페이지 업데이트</button>
+        <button id="page-open" class="btn-plain" type="button">내 페이지 설정</button>
         <button id="backup" class="btn-plain" type="button">전체 백업</button>
       </div>
       <div class="window-body">
@@ -176,7 +177,7 @@
         <section id="char-grid" class="char-grid" aria-label="캐릭터 파일"></section>
         <aside id="char-detail" class="char-detail" aria-label="선택한 캐릭터"></aside>
       </div>
-      <div id="folder-count" class="window-status"></div>
+      <div class="window-status"><span id="folder-count"></span><span id="page-status"></span></div>
     </div>
   </main>
 
@@ -184,24 +185,37 @@
        주소가 #@깃허브아이디 일 때 보여요. 내용은 js/page.js가 채워요. -->
   <main id="view-page" class="view page" hidden></main>
 
-  <!-- ===== '내 페이지 만들기' 창 ===== -->
+  <!-- ===== '내 페이지 설정' 창 ===== 동작은 js/publish.js에 있어요 -->
   <dialog id="page-dialog" class="wide" aria-labelledby="page-dialog-title">
-    <h2 id="page-dialog-title">내 페이지 만들기</h2>
+    <h2 id="page-dialog-title">내 페이지 설정</h2>
     <p>캐릭터를 내 깃허브에 올리면, 링크를 받은 사람이 읽을 수 있어요. 올린 내용은 누구나 볼 수 있으니 공개해도 되는 캐릭터만 골라주세요.</p>
     <ol class="steps">
       <li><strong>공개할 캐릭터 고르기</strong>
         <div id="page-picks" class="picks"></div></li>
-      <li><strong>페이지 파일 저장하기</strong>
-        <button id="page-save" class="btn primary" type="button">castfile.json 저장</button>
-        <small>파일 이름은 꼭 castfile.json이어야 해요. 뒤에 (1)이 붙었다면 지워주세요.</small></li>
-      <li><strong>내 깃허브에 올리기</strong>
-        <small>github.com에서 저장소를 새로 만들어요. 이름은 castfile-page, 종류는 Public, README 추가는 켜기. 그다음 Add file, Upload files를 차례로 눌러 파일을 올리고 Commit changes를 눌러요.</small></li>
-      <li><strong>링크 받기</strong>
+      <li><strong>깃허브 아이디 적기</strong>
         <input id="github-id" type="text" maxlength="39" placeholder="깃허브 아이디" aria-label="깃허브 아이디" autocapitalize="off" autocomplete="off" spellcheck="false">
         <div id="page-link" class="page-link"></div>
-        <button id="page-copy" class="btn" type="button">링크 복사</button></li>
+        <button id="page-copy" class="btn" type="button">내 페이지 링크 복사</button></li>
+      <li><strong>저장소 만들기 (처음 한 번만)</strong>
+        <a class="btn" href="https://github.com/new?name=castfile-page&amp;visibility=public" target="_blank" rel="noopener noreferrer">깃허브에서 저장소 만들기</a>
+        <small>이름은 castfile-page, 종류는 Public, README 추가는 켜기로 하고 Create repository를 눌러요.</small></li>
+      <li><strong>페이지 업데이트</strong>
+        <button id="page-update-2" class="btn primary" type="button">내 페이지 업데이트</button>
+        <small>castfile.json을 받고 깃허브 업로드 화면을 열어요. 파일을 끌어다 놓고 Commit changes를 누르면 끝이에요. 파일 이름 뒤에 (1)이 붙었다면 지워주세요.</small></li>
     </ol>
-    <p><small>고친 내용은 2번과 3번을 다시 하면 바뀌어요. 바뀐 내용이 보이기까지 5분쯤 걸릴 수 있어요.</small></p>
+
+    <!-- 토큰을 쓰고 싶은 사람만 펼쳐요 -->
+    <details id="auto-box" class="auto-box">
+      <summary>버튼만 눌러 자동으로 올리기 (선택)</summary>
+      <p>깃허브 토큰을 넣으면 파일을 옮기지 않아도 바로 올라가요. 토큰은 비밀번호 같은 거예요. 남에게 보여주지 말고, 같이 쓰는 컴퓨터에서는 사용하지 마세요.</p>
+      <a class="btn" href="https://github.com/settings/personal-access-tokens/new?name=castfile&amp;description=castfile-page+upload&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">깃허브에서 토큰 만들기</a>
+      <small>Repository access에서 Only select repositories를 고르고 castfile-page 하나만 선택해요. Generate token을 누른 뒤 나온 글자를 아래에 붙여넣어요.</small>
+      <input id="token" type="password" placeholder="github_pat_…" aria-label="깃허브 토큰" autocomplete="off" spellcheck="false">
+      <label class="check"><input id="token-remember" type="checkbox"> 이 브라우저에 기억하기 (끄면 탭을 닫을 때 지워져요)</label>
+      <button id="token-save" class="btn" type="button">토큰 사용하기</button>
+      <div id="token-status" role="status"></div>
+      <button id="token-remove" class="btn-link" type="button" hidden>토큰 지우기</button>
+    </details>
     <button id="page-close" class="btn dark" type="button">닫기</button>
   </dialog>
 
@@ -216,7 +230,7 @@
   </dialog>
 
   <!-- 잠깐 떴다 사라지는 알림 -->
-  <div id="toast" class="toast" role="alert" hidden></div>
+  <div id="toast" class="toast" role="alert" popover="manual"></div>
 
   <!-- 순서가 중요해요! 아래 파일이 위 파일의 함수를 가져다 써요. -->
   <script src="js/safe.js"></script>
@@ -229,6 +243,7 @@
   <script src="js/sns.js"></script>
   <script src="js/folder.js"></script>
   <script src="js/page.js"></script>
+  <script src="js/publish.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
